@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Prediction Dashboard - {{ state }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-cyan: #22d3ee;
+            --primary-green: #10b981;
+            --bg-dark-1: #0a0e27;
+            --bg-dark-2: #1a1f3a;
+            --bg-dark-3: #0f1419;
+            --card-bg: rgba(26, 32, 53, 0.95);
+            --text-primary: #ffffff;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-glow: rgba(34, 211, 238, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 50%, var(--bg-dark-3) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -300px;
+            right: -200px;
+            animation: pulse 10s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -250px;
+            left: -150px;
+            animation: pulse 8s ease-in-out infinite reverse;
+            z-index: 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.15); opacity: 0.7; }
+        }
+
+        /* Page loader */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--bg-dark-1) 0%, var(--bg-dark-2) 50%, var(--bg-dark-3) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 0.6s ease-out 1s forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(34, 211, 238, 0.2);
+            border-top-color: var(--primary-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 95%;
+            margin: 0 auto;
+            padding: 32px;
+            animation: fadeIn 0.8s ease-out 1s backwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Header Section */
+        .header {
+            margin-bottom: 50px;
+            animation: slideDown 0.8s ease-out 1.2s backwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, var(--primary-green) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px var(--shadow-glow);
+        }
+
+        .logo-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, var(--primary-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .state-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1.5px solid rgba(34, 211, 238, 0.3);
+            border-radius: 25px;
+            color: var(--primary-cyan);
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: rgba(34, 211, 238, 0.1);
+            border-color: var(--primary-cyan);
+            color: var(--primary-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow-glow);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, var(--primary-green) 100%);
+            border: none;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px var(--shadow-glow);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 18px;
+            font-weight: 400;
+            margin-top: 8px;
+        }
+
+        /* Stats Cards Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 50px;
+            animation: fadeInUp 0.8s ease-out 1.4s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-cyan) 0%, var(--primary-green) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(34, 211, 238, 0.4);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2) 0%, rgba(34, 211, 238, 0.05) 100%);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: linear-gradient(135deg, rgba(251, 146, 60, 0.2) 0%, rgba(251, 146, 60, 0.05) 100%);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.05) 100%);
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.05) 100%);
+        }
+
+        .stat-card:nth-child(5) .stat-icon {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.05) 100%);
+        }
+
+        .stat-card:nth-child(6) .stat-icon {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(168, 85, 247, 0.05) 100%);
+        }
+
+        .stat-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 44px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-unit {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            background: rgba(34, 197, 94, 0.1);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #22c55e;
+            margin-top: 10px;
+        }
+
+        .stat-trend.negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        /* Scroll reveal animations */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Chart Section */
+        .chart-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border-color: rgba(34, 211, 238, 0.3);
+        }
+
+        .chart-header {
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .chart-subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+        }
+
+        /* Legend */
+        .custom-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .legend-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(5px);
+        }
+
+        .legend-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .legend-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .legend-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Insights Panel */
+        .insights-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 35px;
+            margin-top: 25px;
+        }
+
+        .insights-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .insights-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2) 0%, rgba(34, 211, 238, 0.05) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .insights-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .insight-item {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--primary-cyan);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .insight-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .insight-label {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .insight-text {
+            font-size: 17px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark-2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, var(--primary-green) 100%);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-cyan);
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Loader -->
+    <div class="page-loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <div class="header-top">
+                <div class="header-title">
+                    <div class="logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>EV Prediction Dashboard</h1>
+                        <p class="subtitle">Electric Vehicle Adoption & Waste Analysis</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span class="state-badge">{{ state }} • {{ year }}</span>
+                    <button class="btn" onclick="window.print()">
+                        <span>📊</span> Export Report
+                    </button>
+                    <a href="/" class="btn btn-primary">
+                        <span>🔄</span> New Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards Grid (3 per row) -->
+        <div class="stats-grid">
+            <!-- Card 1: Total EVs -->
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-title">Total EV Vehicles</div>
+                        <div class="stat-value" data-target="{{ total_evs }}">0</div>
+                        <div class="stat-unit">registered vehicles</div>
+                    </div>
+                    <div class="stat-icon">🚗</div>
+                </div>
+                <div class="stat-trend">
+                    <span>↗</span> Growing fleet
+                </div>
+            </div>
+
+            <!-- Card 2: Waste Generated -->
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-title">Waste Generated</div>
+                        <div class="stat-value" data-target="{{ total_waste }}">0</div>
+                        <div class="stat-unit">metric tons</div>
+                    </div>
+                    <div class="stat-icon">⚠️</div>
+                </div>
+                <div class="stat-trend negative">
+                    <span>↗</span> Needs attention
+                </div>
+            </div>
+
+            <!-- Card 3: Waste Reused -->
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-title">Waste Reused</div>
+                        <div class="stat-value" data-target="{{ reused }}">0</div>
+                        <div class="stat-unit">metric tons</div>
+                    </div>
+                    <div class="stat-icon">♻️</div>
+                </div>
+                <div class="stat-trend">
+                    <span>↗</span> Sustainable
+                </div>
+            </div>
+
+            <!-- Card 4: Waste Recycled -->
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-title">Waste Recycled</div>
+                        <div class="stat-value" data-target="{{ recycled }}">0</div>
+                        <div class="stat-unit">metric tons</div>
+                    </div>
+                    <div class="stat-icon">🔄</div>
+                </div>
+                <div class="stat-trend">
+                    <span>↗</span> Circular economy
+                </div>
+            </div>
+
+            <!-- Card 5: Waste Disposed -->
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-title">Waste Disposed</div>
+                        <div class="stat-value" data-target="{{ disposed }}">0</div>
+                        <div class="stat-unit">metric tons</div>
+                    </div>
+                    <div class="stat-icon">🗑️</div>
+                </div>
+                <div class="stat-trend negative">
+                    <span>→</span> Landfill impact
+                </div>
+            </div>
+
+            <!-- Card 6: Growth Rate -->
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-title">EV Growth Rate</div>
+                        <div class="stat-value" data-target="{{ growth_percent }}" data-decimals="1">0</div>
+                        <div class="stat-unit">year-over-year</div>
+                    </div>
+                    <div class="stat-icon">📈</div>
+                </div>
+                <div class="stat-trend">
+                    <span>↗</span> Accelerating
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="chart-section scroll-reveal">
+            <!-- Pie Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Waste Distribution Analysis</h3>
+                    <p class="chart-subtitle">Breakdown by management method</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="wasteChart"></canvas>
+                </div>
+                <div class="custom-legend" id="customLegend"></div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Waste Management Comparison</h3>
+                    <p class="chart-subtitle">Volume comparison across methods</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Panel -->
+        <div class="insights-panel scroll-reveal">
+            <div class="insights-header">
+                <div class="insights-icon">💡</div>
+                <h3 class="insights-title">Key Insights & Recommendations</h3>
+            </div>
+            <div class="insights-grid">
+                <div class="insight-item">
+                    <div class="insight-label">Sustainability Score</div>
+                    <div class="insight-text">
+                        Based on current waste management practices, {{ state }} demonstrates 
+                        <strong>{{ ((reused + recycled) / total_waste * 100)|round(1) }}%</strong> 
+                        sustainable waste handling efficiency.
+                    </div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-label">Environmental Impact</div>
+                    <div class="insight-text">
+                        The EV fleet prevents approximately <strong>{{ (total_evs * 2.5)|round(0) }} tons</strong> 
+                        of CO₂ emissions annually compared to traditional vehicles.
+                    </div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-label">Growth Projection</div>
+                    <div class="insight-text">
+                        At {{ growth_percent }}% growth rate, EV adoption is expected to reach 
+                        <strong>{{ (total_evs * (1 + growth_percent/100) * 5)|round(0) }} vehicles</strong> 
+                        by {{ year + 5 }}.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Counter Animation Function
+        function animateCounter(element, target, duration = 2000, decimals = 0) {
+            const start = 0;
+            const increment = target / (duration / 16); // 60 FPS
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = decimals > 0 ? target.toFixed(decimals) : Math.round(target).toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = decimals > 0 ? current.toFixed(decimals) : Math.round(current).toLocaleString();
+                }
+            }, 16);
+        }
+
+        // Initialize counters after page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const counters = document.querySelectorAll('.stat-value');
+                counters.forEach((counter, index) => {
+                    const target = parseFloat(counter.getAttribute('data-target'));
+                    const decimals = parseInt(counter.getAttribute('data-decimals')) || 0;
+                    
+                    // Stagger the animations slightly
+                    setTimeout(() => {
+                        animateCounter(counter, target, 2000, decimals);
+                    }, index * 100);
+                });
+            }, 1600); // Start after initial page animations
+        });
+
+        // Scroll reveal functionality
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.scroll-reveal');
+            
+            reveals.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('revealed');
+                }
+            });
+        }
+
+        // Initialize scroll reveal
+        window.addEventListener('scroll', revealOnScroll);
+        window.addEventListener('load', revealOnScroll);
+
+        // Chart.js configurations
+        const chartColors = {
+            reused: {
+                main: '#10b981',
+                light: 'rgba(16, 185, 129, 0.2)'
+            },
+            recycled: {
+                main: '#3b82f6',
+                light: 'rgba(59, 130, 246, 0.2)'
+            },
+            disposed: {
+                main: '#ef4444',
+                light: 'rgba(239, 68, 68, 0.2)'
+            }
+        };
+
+        // Wait for charts to be revealed before initializing
+        let chartsInitialized = false;
+        
+        function initializeCharts() {
+            if (chartsInitialized) return;
+            
+            const chartSection = document.querySelector('.chart-section');
+            if (!chartSection.classList.contains('revealed')) return;
+            
+            chartsInitialized = true;
+
+            // Pie Chart
+            const pieCtx = document.getElementById('wasteChart').getContext('2d');
+            const pieData = {
+                labels: ['Reused', 'Recycled', 'Disposed'],
+                datasets: [{
+                    data: [{{ reused }}, {{ recycled }}, {{ disposed }}],
+                    backgroundColor: [
+                        chartColors.reused.main,
+                        chartColors.recycled.main,
+                        chartColors.disposed.main
+                    ],
+                    borderColor: '#1a1f3a',
+                    borderWidth: 3,
+                    hoverOffset: 15
+                }]
+            };
+
+            new Chart(pieCtx, {
+                type: 'doughnut',
+                data: pieData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 32, 53, 0.95)',
+                            padding: 12,
+                            titleColor: '#22d3ee',
+                            bodyColor: '#cbd5e1',
+                            borderColor: 'rgba(34, 211, 238, 0.3)',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            displayColors: true,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${value} tons (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%',
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 1500,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+
+            // Bar Chart
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Reused', 'Recycled', 'Disposed'],
+                    datasets: [{
+                        label: 'Waste Volume (tons)',
+                        data: [{{ reused }}, {{ recycled }}, {{ disposed }}],
+                        backgroundColor: [
+                            chartColors.reused.light,
+                            chartColors.recycled.light,
+                            chartColors.disposed.light
+                        ],
+                        borderColor: [
+                            chartColors.reused.main,
+                            chartColors.recycled.main,
+                            chartColors.disposed.main
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 32, 53, 0.95)',
+                            padding: 12,
+                            titleColor: '#22d3ee',
+                            bodyColor: '#cbd5e1',
+                            borderColor: 'rgba(34, 211, 238, 0.3)',
+                            borderWidth: 1,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: {
+                                    family: 'Outfit',
+                                    size: 14
+                                },
+                                callback: function(value) {
+                                    return value + ' t';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#cbd5e1',
+                                font: {
+                                    family: 'Outfit',
+                                    size: 15,
+                                    weight: 500
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+
+            // Create custom legend
+            createCustomLegend();
+        }
+
+        // Check if charts should be initialized on scroll
+        window.addEventListener('scroll', () => {
+            revealOnScroll();
+            initializeCharts();
+        });
+
+        // Create custom legend
+        function createCustomLegend() {
+            const legendContainer = document.getElementById('customLegend');
+            const data = [
+                { name: 'Reused', value: {{ reused }}, color: chartColors.reused.main },
+                { name: 'Recycled', value: {{ recycled }}, color: chartColors.recycled.main },
+                { name: 'Disposed', value: {{ disposed }}, color: chartColors.disposed.main }
+            ];
+
+            data.forEach(item => {
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                legendItem.innerHTML = `
+                    <div class="legend-label">
+                        <div class="legend-color" style="background: ${item.color}"></div>
+                        <span class="legend-name">${item.name}</span>
+                    </div>
+                    <span class="legend-value">${item.value} tons</span>
+                `;
+                legendContainer.appendChild(legendItem);
+            });
+        }
+    </script>
+</body>
+</html>

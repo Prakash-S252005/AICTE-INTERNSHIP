@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Scope Prediction - India</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1419 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background elements */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -250px;
+            right: -250px;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -200px;
+            left: -200px;
+            animation: pulse 6s ease-in-out infinite reverse;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        /* Professional page load animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideInFromLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Apply animations to elements */
+        .container {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .login-card {
+            animation: scaleIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .logo {
+            animation: fadeInUp 1s ease-out 0.2s backwards;
+        }
+
+        .header h1 {
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+
+        .header .subtitle {
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+
+        .form-group:nth-child(1) {
+            animation: slideInFromLeft 0.8s ease-out 0.5s backwards;
+        }
+
+        .form-group:nth-child(2) {
+            animation: slideInFromLeft 0.8s ease-out 0.6s backwards;
+        }
+
+        button[type="submit"] {
+            animation: fadeInUp 1s ease-out 0.7s backwards;
+        }
+
+        .info-text {
+            animation: fadeIn 1s ease-out 0.8s backwards;
+        }
+
+        /* Loading overlay for initial page load */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1419 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 0.5s ease-out 0.8s forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: logoReveal 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 40px rgba(34, 211, 238, 0.4);
+        }
+
+        @keyframes logoReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(-180deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .loader-logo svg {
+            width: 45px;
+            height: 45px;
+            fill: white;
+        }
+
+        .loader-text {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            animation: textFade 0.8s ease-out 0.3s backwards;
+        }
+
+        @keyframes textFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loader-spinner {
+            width: 40px;
+            height: 40px;
+            margin: 20px auto 0;
+            border: 3px solid rgba(34, 211, 238, 0.2);
+            border-top-color: #22d3ee;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 650px;
+            width: 100%;
+        }
+
+        .login-card {
+            background: rgba(26, 32, 53, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .login-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(34, 211, 238, 0.3);
+        }
+
+        .logo svg {
+            width: 42px;
+            height: 42px;
+            fill: white;
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 17px;
+            font-weight: 400;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1.5px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 17px;
+            transition: all 0.3s ease;
+            outline: none;
+            cursor: pointer;
+        }
+
+        select:hover, input:hover {
+            border-color: rgba(34, 211, 238, 0.4);
+        }
+
+        select:focus, input:focus {
+            border-color: #22d3ee;
+            background: rgba(15, 23, 42, 0.9);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+        }
+
+        select:disabled, input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        select option {
+            background: #1a2035;
+            color: #ffffff;
+            padding: 10px;
+        }
+
+        /* Custom Searchable Dropdown Styles */
+        .custom-select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select-wrapper input[type="text"] {
+            cursor: text;
+        }
+
+        .dropdown-list {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            right: 0;
+            max-height: 250px;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.98);
+            border: 1.5px solid rgba(34, 211, 238, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            backdrop-filter: blur(10px);
+            animation: dropdownSlide 0.2s ease-out;
+        }
+
+        @keyframes dropdownSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-list.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 18px;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(34, 211, 238, 0.15);
+            color: #22d3ee;
+        }
+
+        .dropdown-item.selected {
+            background: rgba(34, 211, 238, 0.2);
+            color: #22d3ee;
+            font-weight: 500;
+        }
+
+        .dropdown-item.no-results {
+            color: #64748b;
+            text-align: center;
+            cursor: default;
+            font-style: italic;
+        }
+
+        .dropdown-item.no-results:hover {
+            background: transparent;
+            color: #64748b;
+        }
+
+        /* Custom scrollbar for dropdown */
+        .dropdown-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .dropdown-list::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+        }
+
+        .dropdown-list::-webkit-scrollbar-thumb {
+            background: rgba(34, 211, 238, 0.3);
+            border-radius: 10px;
+        }
+
+        .dropdown-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(34, 211, 238, 0.5);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .search-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: #94a3b8;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #22d3ee 0%, #10b981 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(34, 211, 238, 0.3);
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(34, 211, 238, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .info-text {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .icon-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 540px) {
+            .login-card {
+                padding: 30px 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+            }
+
+            .logo svg {
+                width: 28px;
+                height: 28px;
+            }
+        }
+
+        /* Loading animation for button */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        button.loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            left: 50%;
+            margin-left: -8px;
+            margin-top: -8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Professional Page Loader -->
+    <div class="page-loader">
+        <div class="loader-content">
+            <div class="loader-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                </svg>
+            </div>
+            <div class="loader-text">EV Scope Prediction</div>
+            <div class="loader-spinner"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="login-card">
+            <div class="header">
+                <div class="logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                    </svg>
+                </div>
+                <h1>EV Scope Prediction</h1>
+                <p class="subtitle">Electric Vehicle Adoption Forecasting for India</p>
+            </div>
+
+            <form method="POST" id="predictionForm">
+                <div class="form-group">
+                    <label for="state">Select State</label>
+                    <div class="custom-select-wrapper">
+                        <input type="text" id="stateSearch" placeholder="Search for a state..." autocomplete="off">
+                        <div class="search-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                            </svg>
+                        </div>
+                        <div class="dropdown-list" id="stateDropdown"></div>
+                        <input type="hidden" name="state" id="stateValue" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Prediction Year</label>
+                    <input type="number" name="year" id="year" 
+                           placeholder="Enter year (e.g., 2030)" required>
+                </div>
+
+                <button type="submit">
+                    Generate Prediction
+                </button>
+
+                <div class="info-text">
+                    Powered by Machine Learning Analytics
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // List of all Indian states
+        const states = [
+            'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+            'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
+            'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra',
+            'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+            'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana',
+            'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'
+        ];
+
+        // Get DOM elements
+        const stateSearch = document.getElementById('stateSearch');
+        const stateDropdown = document.getElementById('stateDropdown');
+        const stateValue = document.getElementById('stateValue');
+        const form = document.getElementById('predictionForm');
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        let isDropdownInitialized = false;
+
+        // Initialize dropdown with all states
+        function renderDropdown(filteredStates) {
+            stateDropdown.innerHTML = '';
+            
+            if (filteredStates.length === 0) {
+                const noResults = document.createElement('div');
+                noResults.className = 'dropdown-item no-results';
+                noResults.textContent = 'No states found';
+                stateDropdown.appendChild(noResults);
+            } else {
+                filteredStates.forEach(state => {
+                    const item = document.createElement('div');
+                    item.className = 'dropdown-item';
+                    item.textContent = state;
+                    item.onclick = () => selectState(state);
+                    stateDropdown.appendChild(item);
+                });
+            }
+        }
+
+        // Select a state
+        function selectState(state) {
+            stateSearch.value = state;
+            stateValue.value = state;
+            stateDropdown.classList.remove('active');
+            
+            // Update selected styling
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                item.classList.remove('selected');
+                if (item.textContent === state) {
+                    item.classList.add('selected');
+                }
+            });
+        }
+
+        // Show dropdown ONLY when clicked (not on focus from other events)
+        stateSearch.addEventListener('click', () => {
+            if (!isDropdownInitialized) {
+                renderDropdown(states);
+                isDropdownInitialized = true;
+            }
+            
+            const searchTerm = stateSearch.value.toLowerCase();
+            const filtered = states.filter(state => 
+                state.toLowerCase().includes(searchTerm)
+            );
+            renderDropdown(filtered);
+            stateDropdown.classList.add('active');
+        });
+
+        // Filter states on input
+        stateSearch.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = states.filter(state => 
+                state.toLowerCase().includes(searchTerm)
+            );
+            renderDropdown(filtered);
+            stateDropdown.classList.add('active');
+            
+            // Clear hidden value if input doesn't match exactly
+            if (!states.includes(e.target.value)) {
+                stateValue.value = '';
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.custom-select-wrapper')) {
+                stateDropdown.classList.remove('active');
+            }
+        });
+
+        // Keyboard navigation
+        stateSearch.addEventListener('keydown', (e) => {
+            const items = stateDropdown.querySelectorAll('.dropdown-item:not(.no-results)');
+            
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (items.length > 0) {
+                    // Show dropdown if not already visible
+                    if (!stateDropdown.classList.contains('active')) {
+                        if (!isDropdownInitialized) {
+                            renderDropdown(states);
+                            isDropdownInitialized = true;
+                        }
+                        stateDropdown.classList.add('active');
+                    }
+                    items[0].focus();
+                }
+            } else if (e.key === 'Enter' && items.length === 1) {
+                e.preventDefault();
+                selectState(items[0].textContent);
+            }
+        });
+
+        // Form validation and submission
+        form.addEventListener('submit', function(e) {
+            // Check if a state is selected
+            if (!stateValue.value) {
+                e.preventDefault();
+                alert('Please select a state from the list');
+                stateSearch.focus();
+                return false;
+            }
+            
+            // Add loading state
+            submitBtn.classList.add('loading');
+            submitBtn.textContent = 'Processing...';
+        });
+    </script>
+</body>
+</html>

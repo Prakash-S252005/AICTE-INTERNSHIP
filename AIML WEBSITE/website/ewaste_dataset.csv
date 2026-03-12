@@ -1,0 +1,39 @@
+State_Name,State_Code,ewaste_factor,recycle_rate
+Andhra Pradesh,1,2.1,0.32
+Arunachal Pradesh,2,1.4,0.29
+Assam,3,1.6,0.28
+Bihar,4,1.2,0.26
+Chhattisgarh,5,1.8,0.30
+Goa,6,2.5,0.40
+Gujarat,7,2.9,0.38
+Haryana,8,2.7,0.35
+Himachal Pradesh,9,1.7,0.31
+Jharkhand,10,1.3,0.29
+Karnataka,11,3.0,0.42
+Kerala,12,2.8,0.38
+Madhya Pradesh,13,2.0,0.33
+Maharashtra,14,3.5,0.45
+Manipur,15,1.1,0.25
+Meghalaya,16,1.2,0.27
+Mizoram,17,1.0,0.24
+Nagaland,18,1.1,0.25
+Odisha,19,1.9,0.32
+Punjab,20,2.6,0.36
+Rajasthan,21,2.4,0.34
+Sikkim,22,1.3,0.28
+Tamil Nadu,23,3.1,0.41
+Telangana,24,2.9,0.39
+Tripura,25,1.2,0.26
+Uttar Pradesh,26,2.3,0.33
+Uttarakhand,27,1.8,0.30
+West Bengal,28,2.2,0.34
+Andaman and Nicobar Islands,29,1.0,0.20
+Chandigarh,30,1.5,0.30
+Dadra and Nagar Haveli and Daman and Diu,31,1.1,0.25
+Delhi,32,3.4,0.43
+Jammu and Kashmir,33,1.6,0.29
+Ladakh,34,1.2,0.27
+Lakshadweep,35,0.9,0.22
+Puducherry,36,1.7,0.31
+
+
